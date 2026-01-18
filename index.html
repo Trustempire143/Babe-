@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For Calian</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background-color: #e0f7fa; /* Light ocean blue */
+            font-family: 'Courier New', Courier, monospace;
+            text-align: center;
+        }
+
+        #ui {
+            margin-top: 20px;
+            color: #006064;
+            z-index: 5;
+            position: relative;
+        }
+
+        .animal {
+            position: absolute;
+            font-size: 40px;
+            cursor: pointer;
+            user-select: none;
+            z-index: 10;
+        }
+
+        /* Whale Animation */
+        #whale {
+            position: fixed;
+            bottom: -200px;
+            left: -300px;
+            font-size: 120px;
+            transition: all 3s ease-out;
+            z-index: 100;
+            filter: drop-shadow(0 10px 10px rgba(0,0,0,0.1));
+        }
+
+        #whale.swim-in {
+            bottom: 30%;
+            left: calc(50% - 60px);
+            transform: scale(1.5);
+        }
+
+        /* Final Love Message */
+        #final-message {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 30px;
+            border: 5px solid #00acc1;
+            box-shadow: 0 0 50px rgba(0,0,0,0.2);
+            z-index: 110;
+            width: 80%;
+            max-width: 400px;
+        }
+
+        .heart-pop {
+            position: absolute;
+            pointer-events: none;
+            animation: pop 0.8s ease-out forwards;
+        }
+
+        @keyframes pop {
+            to { transform: translate(var(--x), var(--y)); opacity: 0; }
+        }
+
+        h2 { color: #00838f; margin-top: 0; }
+    </style>
+</head>
+<body>
+
+    <div id="ui">
+        <h1>Hey Calian! 🌊</h1>
+        <p>Catch all the animals: <span id="count">0</span>/6</p>
+    </div>
+
+    <div id="whale">🐳</div>
+
+    <div id="final-message">
+        <h2>I Love You, Calian! ❤️</h2>
+        <p>You caught them all! Just like you caught my heart. I know we are miles apart, but I'm counting down the days until there is no distance between us at all.</p>
+        <button onclick="location.reload()" style="padding:10px 20px; border-radius:20px; border:none; background:#00acc1; color:white; cursor:pointer;">Play Again</button>
+    </div>
+
+    <script>
+        const animals = ['🐱', '🐰', '🦊', '🐻', '🐼', '🐨'];
+        let caughtCount = 0;
+        const totalAnimals = animals.length;
+
+        // Initialize the game
+        animals.forEach((emoji, index) => {
+            createAnimal(emoji);
+        });
+
+        function createAnimal(emoji) {
+            const span = document.createElement('span');
+            span.className = 'animal';
+            span.innerText = emoji;
+            document.body.appendChild(span);
+
+            let x = Math.random() * (window.innerWidth - 60);
+            let y = Math.random() * (window.innerHeight - 60);
+            let dx = (Math.random() - 0.5) * 4;
+            let dy = (Math.random() - 0.5) * 4;
+
+            function move() {
+                if (span.style.display === 'none') return;
+                x += dx; y += dy;
+                if (x <= 0 || x >= window.innerWidth - 60) dx *= -1;
+                if (y <= 0 || y >= window.innerHeight - 60) dy *= -1;
+                span.style.left = x + 'px';
+                span.style.top = y + 'px';
+                requestAnimationFrame(move);
+            }
+
+            span.addEventListener('click', (e) => {
+                spawnHearts(e.clientX, e.clientY);
+                span.style.display = 'none';
+                caughtCount++;
+                document.getElementById('count').innerText = caughtCount;
+
+                if (caughtCount === totalAnimals) {
+                    revealWhale();
+                }
+            });
+
+            move();
+        }
+
+        function spawnHearts(x, y) {
+            for (let i = 0; i < 8; i++) {
+                const h = document.createElement('div');
+                h.className = 'heart-pop';
+                h.innerHTML = '❤️';
+                h.style.left = x + 'px';
+                h.style.top = y + 'px';
+                h.style.setProperty('--x', (Math.random() - 0.5) * 150 + 'px');
+                h.style.setProperty('--y', (Math.random() - 0.5) * 150 + 'px');
+                document.body.appendChild(h);
+                setTimeout(() => h.remove(), 800);
+            }
+        }
+
+        function revealWhale() {
+            const whale = document.getElementById('whale');
+            whale.classList.add('swim-in');
+            
+            setTimeout(() => {
+                document.getElementById('final-message').style.display = 'block';
+            }, 2500); // Show message after whale finishes swimming
+        }
+    </script>
+</body>
+</html>
